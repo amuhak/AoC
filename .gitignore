@@ -54,3 +54,9 @@ bin/
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+
+### CLion / CMake ###
+cmake-build-*/
+src/2026/.idea/*
+!src/2026/.idea/cmake.xml
+build/
