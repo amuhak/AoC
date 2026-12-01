@@ -19,7 +19,7 @@ int main() {
         data.emplace_back(count, num);
     }
 
-    std::ranges::sort(data, std::greater{});
+    std::ranges::sort(data, std::less{});
 
     ans *= data[0].second;
     ans *= data[1].second;
