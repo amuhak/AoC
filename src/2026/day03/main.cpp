@@ -4,21 +4,28 @@ bool is_valid_coordinate(const std::vector<std::vector<bool>> &grid, int x, int 
     return x >= 0 && x < grid.size() && y >= 0 && y < grid[0].size();
 }
 
-bool is_square(const std::vector<std::vector<bool>> &grid, int x, int y, int size) {
+int is_square(const std::vector<std::vector<bool>> &grid, int x, int y, int size) {
     if (!is_valid_coordinate(grid, x, y) || !grid[x][y]) {
-        return false;
+        return 0;
     }
-    if (!is_valid_coordinate(grid, x + size, y + size) || !grid[x + size][y + size]) {
-        return false;
-    }
-    if (!is_valid_coordinate(grid, x + size, y) || !grid[x + size][y]) {
-        return false;
-    }
-    if (!is_valid_coordinate(grid, x, y + size) || !grid[x][y + size]) {
-        return false;
+    int ans = 0;
+    for (int i = 0; i < size; ++i) {
+        bool flag = true;
+        for (const auto [dx, dy]:
+             std::vector<std::pair<int, int>>{{i, size - i},
+                                              {i + (size - i), (size - i) - i},
+                                              {(i + (size - i)) - (i), ((size - i) - i) - (size - i)}}) {
+            if (!is_valid_coordinate(grid, x + dx, y + dy) || !grid[x + dx][y + dy]) {\
+                flag = false;
+                break;
+            }
+        }
+        if (flag) {
+            ans++;
+        }
     }
 
-    return true;
+    return ans;
 }
 
 int main() {
@@ -35,10 +42,8 @@ int main() {
 
     for (int x = 0; x < grid.size(); ++x) {
         for (int y = 0; y < grid[0].size(); ++y) {
-            for (int size = 1; size <= std::min(grid.size() - x, grid[0].size() - y); ++size) {
-                if (is_square(grid, x, y, size)) {
-                    ans++;
-                }
+            for (int size = 1; size <= grid.size(); ++size) {
+                ans += is_square(grid, x, y, size);
             }
         }
     }
