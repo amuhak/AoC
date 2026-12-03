@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.28)
 project(AoC2026 CXX)
 
+find_package(OpenMP REQUIRED)
+
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
@@ -28,7 +30,7 @@ else ()
     if (CMAKE_CXX_COMPILER_ID MATCHES ".*[Ii][Nn][Tt][Ee][Ll].*")
         set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Ofast -march=native")
     else ()
-        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Ofast -g -march=native -flto=auto -fuse-linker-plugin -fprefetch-loop-arrays -fopenmp -fopenmp-simd")
+        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Ofast -g -march=native -flto=auto -fuse-linker-plugin -fprefetch-loop-arrays -fopenmp-simd")
     endif ()
 endif ()
 
@@ -43,6 +45,7 @@ foreach (src ${DAY_SOURCES})
     get_filename_component(day ${dir} NAME)
     add_executable(${day} ${src})
     target_include_directories(${day} PRIVATE common)
+    target_link_libraries(${day} PRIVATE OpenMP::OpenMP_CXX)
     target_compile_definitions(${day} PRIVATE AOC_INPUT="${dir}/input.txt")
 endforeach ()
 
