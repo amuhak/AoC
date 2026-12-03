@@ -12,10 +12,10 @@ int is_square(const std::vector<std::vector<bool>> &grid, int x, int y, int size
     for (int i = 0; i < size; ++i) {
         bool flag = true;
         for (const auto [dx, dy]:
-             std::vector<std::pair<int, int>>{{i, size - i},
-                                              {i + (size - i), (size - i) - i},
-                                              {(i + (size - i)) - (i), ((size - i) - i) - (size - i)}}) {
-            if (!is_valid_coordinate(grid, x + dx, y + dy) || !grid[x + dx][y + dy]) {\
+             std::array<std::pair<int, int>, 3>{{{i, size - i},
+                                                 {i + (size - i), (size - i) - i},
+                                                 {(i + (size - i)) - (i), ((size - i) - i) - (size - i)}}}) {
+            if (!is_valid_coordinate(grid, x + dx, y + dy) || !grid[x + dx][y + dy]) {
                 flag = false;
                 break;
             }
