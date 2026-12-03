@@ -40,6 +40,7 @@ int main() {
         }
     }
 
+#pragma omp parallel for collapse(2) reduction(+ : ans) schedule(dynamic) num_threads(8)
     for (int x = 0; x < grid.size(); ++x) {
         for (int y = 0; y < grid[0].size(); ++y) {
             for (int size = 1; size <= grid.size(); ++size) {
