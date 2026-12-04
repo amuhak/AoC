@@ -52,13 +52,9 @@ foreach (src ${DAY_SOURCES})
     get_filename_component(day ${dir} NAME)
     add_executable(${day} ${src})
     target_include_directories(${day} PRIVATE common)
+    target_link_libraries(${day} PRIVATE OpenMP::OpenMP_CXX)
     if (MINGW)
-        # FindOpenMP hard-codes libgomp.dll.a; let the driver pick libgomp.a so -static is fully static
-        target_compile_options(${day} PRIVATE -fopenmp)
-        target_link_options(${day} PRIVATE -fopenmp -static) # no MinGW DLLs needed on PATH
-        target_link_libraries(${day} PRIVATE stdc++exp)      # std::println lives here on MinGW
-    else ()
-        target_link_libraries(${day} PRIVATE OpenMP::OpenMP_CXX)
+        target_link_libraries(${day} PRIVATE stdc++exp) # std::println lives here on MinGW
     endif ()
     target_compile_definitions(${day} PRIVATE AOC_INPUT="${dir}/input.txt")
 endforeach ()
