@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.28)
 project(AoC2026 CXX)
 
+# MSVC's default OpenMP is 2.0 (no collapse); use its LLVM runtime instead
+set(OpenMP_RUNTIME_MSVC llvm)
 find_package(OpenMP REQUIRED)
 
 set(CMAKE_CXX_STANDARD 23)
@@ -20,14 +22,19 @@ else ()
 endif ()
 
 if (DEBUG_MODE)
-    if (CMAKE_CXX_COMPILER_ID MATCHES ".*[Ii][Nn][Tt][Ee][Ll].*")
+    if (MSVC)
+        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /W4")
+    elseif (CMAKE_CXX_COMPILER_ID MATCHES ".*[Ii][Nn][Tt][Ee][Ll].*")
         set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O0")
     else ()
         set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O0 -Wall -Wextra -Wconversion -Wsign-conversion -Woverloaded-virtual -pedantic -g -fno-inline -rdynamic")
     endif ()
     add_compile_definitions(DEBUG)
 else ()
-    if (CMAKE_CXX_COMPILER_ID MATCHES ".*[Ii][Nn][Tt][Ee][Ll].*")
+    if (MSVC)
+        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /O2 /fp:fast /arch:AVX2 /GL /Zi")
+        set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /LTCG /DEBUG")
+    elseif (CMAKE_CXX_COMPILER_ID MATCHES ".*[Ii][Nn][Tt][Ee][Ll].*")
         set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Ofast -march=native")
     else ()
         set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Ofast -g -march=native -flto=auto -fuse-linker-plugin -fprefetch-loop-arrays -fopenmp-simd")
@@ -45,7 +52,14 @@ foreach (src ${DAY_SOURCES})
     get_filename_component(day ${dir} NAME)
     add_executable(${day} ${src})
     target_include_directories(${day} PRIVATE common)
-    target_link_libraries(${day} PRIVATE OpenMP::OpenMP_CXX)
+    if (MINGW)
+        # FindOpenMP hard-codes libgomp.dll.a; let the driver pick libgomp.a so -static is fully static
+        target_compile_options(${day} PRIVATE -fopenmp)
+        target_link_options(${day} PRIVATE -fopenmp -static) # no MinGW DLLs needed on PATH
+        target_link_libraries(${day} PRIVATE stdc++exp)      # std::println lives here on MinGW
+    else ()
+        target_link_libraries(${day} PRIVATE OpenMP::OpenMP_CXX)
+    endif ()
     target_compile_definitions(${day} PRIVATE AOC_INPUT="${dir}/input.txt")
 endforeach ()
 
