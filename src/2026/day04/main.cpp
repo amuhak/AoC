@@ -31,11 +31,12 @@ int count(std::string s) {
 int main() {
     aoc::Timer t;
     auto       input = aoc::lines();
-
-    long long ans = 0;
+    std::string barcode;
     for (const auto &line: input) {
-        ans += count(line);
+        barcode += line;
     }
+
+    long long ans = count(barcode);
 
     println("Answer: {}", ans);
 }
