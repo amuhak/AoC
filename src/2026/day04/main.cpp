@@ -1,19 +1,20 @@
 #include "aoc.hpp"
 using namespace std;
 
-int count(std::string s) {
+int count(const std::string &s) {
+    std::vector pattern(s.size(), '?');
     for (size_t i = 1; i <= s.size(); i++) {
         bool flag = true;
 
-        std::vector<char> pattern(i);
+        std::memset(pattern.data(), '?', i);
         for (size_t j = 0; j < s.size();) {
             for (size_t k = 0; k < i && j < s.size(); k++, j++) {
-                if (s[j] != '?' && pattern[k] != '?' && pattern[k] != '\0' && s[j] != pattern[k]) {
+                if (s[j] == '?') {
+                    continue;
+                }
+                if (pattern[k] != '?' && s[j] != pattern[k]) {
                     flag = false;
                     break;
-                }
-                if (s[j] == '?' && pattern[k] != '\0') {
-                    continue;
                 }
                 pattern[k] = s[j];
             }
