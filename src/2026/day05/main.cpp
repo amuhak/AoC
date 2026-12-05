@@ -77,27 +77,38 @@ public:
     }
 };
 
+std::array<bool, 10000> seen{};
+
+void dfs(const auto &buttons, std::string& current) {
+    auto num = std::stoull(current);
+    if (num >= seen.size()) {
+        return;
+    }
+
+    if (seen[num]) {
+        return;
+    }
+    seen[std::stoull(current)] = true;
+    for (const auto &button: buttons) {
+        auto copy = button->apply(current);
+        dfs(buttons, copy);
+    }
+}
+
 int main() {
     aoc::Timer t;
 
     unsigned long long ans = 0;
 
-    std::array<Button *, 9> buttons = // redacted
+    std::array<Button *, 9> buttons = {}; // REDACTED
 
-    std::unordered_set<unsigned long long> seen;
+    std::string s("0") ;
+    dfs(buttons, s);
 
-    for (auto a: buttons) {
-        for (auto b: buttons) {
-            for (auto c: buttons) {
-                auto num_s = a->apply(b->apply(c->apply("0")));
-                seen.insert(std::stoull(num_s));
-            }
+    for (size_t i = 0; i < seen.size(); ++i) {
+        if (seen[i]) {
+            ans += i;
         }
     }
-
-    for (const auto &num: seen) {
-        ans += num;
-    }
-
     println("Answer: {}", ans);
 }
